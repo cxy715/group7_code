@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LTDNet AI-TODv2 Demo</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #fff;
+      --ink: #10203d;
+      --muted: #667085;
+      --line: #d8dee9;
+      --blue: #1d5fd1;
+      --green: #0f8b6f;
+      --red: #dc3f32;
+      --shadow: 0 10px 28px rgba(20, 32, 56, .10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(245, 247, 251, .92), rgba(245, 247, 251, .96)),
+        repeating-linear-gradient(0deg, transparent, transparent 31px, #dfe5ef 32px),
+        repeating-linear-gradient(90deg, transparent, transparent 31px, #dfe5ef 32px);
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      padding: 22px;
+      background: rgba(255, 255, 255, .88);
+      border-right: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    main {
+      padding: 22px;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: 0;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .group {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .group:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #344054;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 10px;
+    }
+
+    .file {
+      min-height: 116px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border: 1px dashed #98a7bd;
+      border-radius: 8px;
+      background: #f8fbff;
+      cursor: pointer;
+      padding: 14px;
+    }
+
+    .file strong {
+      display: block;
+      color: var(--blue);
+      font-size: 15px;
+    }
+
+    .file span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    input[type="file"] { display: none; }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 54px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="range"] { width: 100%; }
+
+    .value {
+      text-align: right;
+      color: var(--blue);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 44px;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      height: 40px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button:disabled {
+      opacity: .48;
+      cursor: not-allowed;
+    }
+
+    .primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .icon {
+      background: #fff;
+      border-color: var(--line);
+      color: var(--ink);
+      font-size: 19px;
+    }
+
+    .secondary {
+      background: #fff;
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    .export-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .metric b {
+      display: block;
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .class-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .class-chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      padding: 4px 8px;
+      color: #344054;
+      font-size: 12px;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+      margin-top: 10px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 16px;
+      min-height: calc(100vh - 44px);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: right;
+      min-width: 220px;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .canvas-wrap, .results {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      min-height: 560px;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #101828;
+    }
+
+    .empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #d0d5dd;
+      text-align: center;
+      padding: 24px;
+      pointer-events: none;
+    }
+
+    .empty b {
+      color: #fff;
+      font-size: 18px;
+    }
+
+    .results {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      overflow: hidden;
+    }
+
+    .results header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .results h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .pill {
+      color: #fff;
+      background: var(--green);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .table-scroll { overflow: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eef1f6;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      background: #fafbfd;
+      font-size: 12px;
+    }
+
+    tbody tr { cursor: pointer; }
+    tbody tr:hover, tbody tr.active { background: #eef5ff; }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      aside { border-right: 0; border-bottom: 1px solid var(--line); }
+      .stage { grid-template-columns: 1fr; }
+      .canvas-wrap { min-height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <h1>LTDNet AI-TODv2</h1>
+      <div class="sub">选择模型、上传图片，实时输出目标类别、置信度和定位框。</div>
+
+      <div class="group">
+        <label class="label" for="imageInput">测试图片</label>
+        <label class="file" for="imageInput">
+          <strong>上传遥感图片</strong>
+          <span>支持 JPG / PNG，上传后自动适配画布</span>
+        </label>
+        <input id="imageInput" type="file" accept="image/*">
+      </div>
+
+      <div class="group">
+        <label class="label" for="modelSelect">后端模型</label>
+        <select id="modelSelect">
+          <option value="">正在读取模型列表...</option>
+        </select>
+        <div class="note" id="modelInfo">请选择用于推理的模型。</div>
+
+        <div style="height: 14px"></div>
+        <label class="label" for="threshold">置信度阈值</label>
+        <div class="range-row">
+          <input id="threshold" type="range" min="0.01" max="0.95" step="0.01" value="0.35">
+          <div class="value" id="thresholdValue">0.35</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="runBtn" disabled>开始检测</button>
+        <button class="icon" id="clearBtn" title="清空结果">×</button>
+      </div>
+
+      <div class="export-actions">
+        <button class="secondary" id="exportBtn" disabled>导出 JSON</button>
+        <button class="secondary" id="downloadBtn" disabled>下载标注图</button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <b id="countMetric">0</b>
+          <span>检测目标数</span>
+        </div>
+        <div class="metric">
+          <b id="timeMetric">0 ms</b>
+          <span>推理耗时</span>
+        </div>
+      </div>
+
+      <div class="class-stats" id="classStats"></div>
+
+      <div class="group">
+        <div class="label">类别说明</div>
+        <div class="note">
+          AI-TODv2 类别包括 airplane、bridge、storage-tank、ship、swimming-pool、vehicle、person、wind-mill。
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="workspace">
+        <div class="topbar">
+          <div>
+            <h2>图片测试与小目标定位</h2>
+            <div class="sub">面向遥感小目标检测的可视化测试界面。</div>
+          </div>
+          <div class="status" id="statusText">等待上传图片</div>
+        </div>
+
+        <div class="stage">
+          <section class="canvas-wrap">
+            <canvas id="canvas"></canvas>
+            <div class="empty" id="emptyState">
+              <div>
+                <b>暂无测试图片</b>
+                <div style="margin-top:8px;">从左侧上传一张 AI-TODv2 或遥感场景图片</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="results">
+            <header>
+              <h3>检测结果</h3>
+              <span class="pill" id="resultPill">0 boxes</span>
+            </header>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>类别</th>
+                    <th>置信度</th>
+                    <th>框坐标</th>
+                    <th>尺寸</th>
+                  </tr>
+                </thead>
+                <tbody id="resultBody">
+                  <tr><td colspan="5" style="color:#667085;">还没有检测结果</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const imageInput = document.getElementById('imageInput');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const emptyState = document.getElementById('emptyState');
+    const runBtn = document.getElementById('runBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const threshold = document.getElementById('threshold');
+    const thresholdValue = document.getElementById('thresholdValue');
+    const modelSelect = document.getElementById('modelSelect');
+    const modelInfo = document.getElementById('modelInfo');
+    const resultBody = document.getElementById('resultBody');
+    const resultPill = document.getElementById('resultPill');
+    const countMetric = document.getElementById('countMetric');
+    const timeMetric = document.getElementById('timeMetric');
+    const classStats = document.getElementById('classStats');
+    const statusText = document.getElementById('statusText');
+
+    let image = null;
+    let imageFile = null;
+    let boxes = [];
+    let activeIndex = -1;
+    let modelMeta = [];
+
+    const classColors = {
+      airplane: '#d94a38',
+      bridge: '#1d5fd1',
+      'storage-tank': '#0f8b6f',
+      ship: '#b7791f',
+      'swimming-pool': '#7c3aed',
+      vehicle: '#dd2590',
+      person: '#0086c9',
+      'wind-mill': '#667085'
+    };
+
+    function colorFor(label) {
+      return classColors[label] || '#d94a38';
+    }
+
+    async function loadModels() {
+      try {
+        const res = await fetch('/models');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        modelMeta = json.models || [];
+        if (!modelMeta.length) throw new Error('没有可用模型');
+        modelSelect.innerHTML = modelMeta.map(item => {
+          const ready = item.config_exists && item.checkpoint_exists;
+          const missing = item.config_exists ? '缺少权重' : '缺少配置';
+          return `<option value="${item.name}" ${ready ? '' : 'disabled'}>
+            ${item.title || item.name}${item.loaded ? ' (已加载)' : ''}${ready ? '' : ` (${missing})`}
+          </option>`
+        }).join('');
+        const firstReady = modelMeta.find(item => item.config_exists && item.checkpoint_exists);
+        if (firstReady) {
+          modelSelect.value = firstReady.name;
+        } else {
+          modelSelect.insertAdjacentHTML('afterbegin', '<option value="">未找到权重文件</option>');
+          modelSelect.value = '';
+        }
+        updateModelInfo();
+        statusText.textContent = '等待上传图片';
+      } catch (err) {
+        modelSelect.innerHTML = '<option value="">模型列表读取失败</option>';
+        modelInfo.textContent = `请检查后端 /models：${err.message}`;
+        statusText.textContent = '模型列表读取失败';
+      }
+    }
+
+    function updateModelInfo() {
+      const item = modelMeta.find(m => m.name === modelSelect.value);
+      if (!item) {
+        modelInfo.textContent = '未选择模型';
+        return;
+      }
+      const state = item.config_exists && item.checkpoint_exists ? '模型已就绪' : '文件未就绪';
+      modelInfo.textContent = `${state}：${item.checkpoint}`;
+    }
+
+    function fitCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(280, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function getImageRect() {
+      if (!image) return null;
+      const cw = canvas.clientWidth;
+      const ch = canvas.clientHeight;
+      const scale = Math.min(cw / image.width, ch / image.height);
+      const w = image.width * scale;
+      const h = image.height * scale;
+      return { x: (cw - w) / 2, y: (ch - h) / 2, w, h, scale };
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+      ctx.fillStyle = '#101828';
+      ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+      if (!image) return;
+
+      const rect = getImageRect();
+      ctx.drawImage(image, rect.x, rect.y, rect.w, rect.h);
+
+      boxes.forEach((box, index) => {
+        const color = index === activeIndex ? '#ffffff' : colorFor(box.label);
+        const x = rect.x + box.x1 * rect.scale;
+        const y = rect.y + box.y1 * rect.scale;
+        const w = Math.max(1, (box.x2 - box.x1) * rect.scale);
+        const h = Math.max(1, (box.y2 - box.y1) * rect.scale);
+
+        ctx.lineWidth = index === activeIndex ? 3 : 2;
+        ctx.strokeStyle = color;
+        ctx.strokeRect(x, y, w, h);
+
+        const text = `${box.label} ${(box.score * 100).toFixed(1)}%`;
+        ctx.font = '12px Microsoft YaHei, Arial';
+        const tw = Math.min(ctx.measureText(text).width + 10, rect.w - 4);
+        const labelX = Math.max(rect.x, Math.min(x, rect.x + rect.w - tw));
+        const labelY = y - 22 >= rect.y ? y - 22 : Math.min(y + h + 2, rect.y + rect.h - 20);
+        ctx.fillStyle = color;
+        ctx.fillRect(labelX, labelY, tw, 20);
+        ctx.fillStyle = color === '#ffffff' ? '#172033' : '#ffffff';
+        ctx.fillText(text, labelX + 5, labelY + 14, tw - 8);
+      });
+    }
+
+    function updateResults(elapsed = 0) {
+      resultPill.textContent = `${boxes.length} boxes`;
+      countMetric.textContent = boxes.length;
+      timeMetric.textContent = `${elapsed} ms`;
+      exportBtn.disabled = boxes.length === 0;
+      downloadBtn.disabled = boxes.length === 0 || !image;
+
+      if (!boxes.length) {
+        resultBody.innerHTML = '<tr><td colspan="5" style="color:#667085;">没有超过阈值的检测框</td></tr>';
+        classStats.innerHTML = '';
+        return;
+      }
+
+      const stats = {};
+      boxes.forEach(box => {
+        stats[box.label] = (stats[box.label] || 0) + 1;
+      });
+      classStats.innerHTML = Object.entries(stats)
+        .map(([label, count]) => `<span class="class-chip">${label}: ${count}</span>`)
+        .join('');
+
+      resultBody.innerHTML = boxes.map((box, index) => {
+        const x1 = Math.round(box.x1);
+        const y1 = Math.round(box.y1);
+        const x2 = Math.round(box.x2);
+        const y2 = Math.round(box.y2);
+        const w = Math.max(0, x2 - x1);
+        const h = Math.max(0, y2 - y1);
+        return `
+          <tr data-index="${index}" class="${index === activeIndex ? 'active' : ''}">
+            <td>${index + 1}</td>
+            <td>${box.label}</td>
+            <td>${(box.score * 100).toFixed(1)}%</td>
+            <td>${x1},${y1},${x2},${y2}</td>
+            <td>${w}×${h}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function clearResults() {
+      boxes = [];
+      activeIndex = -1;
+      updateResults(0);
+      draw();
+      statusText.textContent = image ? '已清空结果' : '等待上传图片';
+    }
+
+    function exportJson() {
+      const payload = {
+        model: modelSelect.value,
+        score_thr: Number(threshold.value),
+        image: image ? {
+          name: imageFile ? imageFile.name : '',
+          width: image.width,
+          height: image.height
+        } : null,
+        boxes
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: 'application/json'
+      });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ltdnet_${modelSelect.value || 'result'}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function downloadAnnotatedImage() {
+      if (!image) return;
+      const out = document.createElement('canvas');
+      out.width = image.width;
+      out.height = image.height;
+      const octx = out.getContext('2d');
+      octx.drawImage(image, 0, 0);
+      boxes.forEach(box => {
+        const color = colorFor(box.label);
+        const x = box.x1;
+        const y = box.y1;
+        const w = box.x2 - box.x1;
+        const h = box.y2 - box.y1;
+        octx.lineWidth = Math.max(2, Math.round(Math.max(image.width, image.height) / 600));
+        octx.strokeStyle = color;
+        octx.strokeRect(x, y, w, h);
+        const text = `${box.label} ${(box.score * 100).toFixed(1)}%`;
+        octx.font = `${Math.max(14, Math.round(image.width / 55))}px Arial`;
+        const metrics = octx.measureText(text);
+        const th = Math.max(20, Math.round(image.width / 45));
+        const tw = metrics.width + 10;
+        const ly = y - th >= 0 ? y - th : y + 2;
+        octx.fillStyle = color;
+        octx.fillRect(x, ly, tw, th);
+        octx.fillStyle = '#fff';
+        octx.fillText(text, x + 5, ly + th - 6);
+      });
+      const a = document.createElement('a');
+      a.href = out.toDataURL('image/png');
+      a.download = `ltdnet_${modelSelect.value || 'result'}_annotated.png`;
+      a.click();
+    }
+
+    async function runDetection() {
+      if (!imageFile || !modelSelect.value) return;
+      const start = performance.now();
+      runBtn.disabled = true;
+      statusText.textContent = '正在调用后端模型...';
+
+      try {
+        const form = new FormData();
+        form.append('image', imageFile, imageFile.name);
+        form.append('model', modelSelect.value);
+        form.append('score_thr', threshold.value);
+
+        const res = await fetch('/predict', { method: 'POST', body: form });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+
+        boxes = (json.boxes || []).map(box => ({
+          x1: Number(box.x1),
+          y1: Number(box.y1),
+          x2: Number(box.x2),
+          y2: Number(box.y2),
+          score: Number(box.score),
+          label: box.label || 'unknown'
+        })).filter(box => box.score >= Number(threshold.value));
+
+        activeIndex = boxes.length ? 0 : -1;
+        const elapsed = Math.round(performance.now() - start);
+        updateResults(elapsed);
+        draw();
+        statusText.textContent = `${modelSelect.value} 测试完成`;
+      } catch (err) {
+        statusText.textContent = `接口失败：${err.message}`;
+      } finally {
+        runBtn.disabled = !imageFile || !modelSelect.value;
+      }
+    }
+
+    imageInput.addEventListener('change', event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      imageFile = file;
+      const url = URL.createObjectURL(file);
+      const next = new Image();
+      next.onload = () => {
+        image = next;
+        URL.revokeObjectURL(url);
+        emptyState.style.display = 'none';
+        runBtn.disabled = !modelSelect.value;
+        clearResults();
+        statusText.textContent = `${file.name} · ${image.width}×${image.height}`;
+        draw();
+      };
+      next.src = url;
+    });
+
+    modelSelect.addEventListener('change', () => {
+      updateModelInfo();
+      runBtn.disabled = !imageFile || !modelSelect.value;
+      clearResults();
+    });
+
+    threshold.addEventListener('input', () => {
+      thresholdValue.textContent = Number(threshold.value).toFixed(2);
+    });
+
+    runBtn.addEventListener('click', runDetection);
+    clearBtn.addEventListener('click', clearResults);
+    exportBtn.addEventListener('click', exportJson);
+    downloadBtn.addEventListener('click', downloadAnnotatedImage);
+
+    resultBody.addEventListener('click', event => {
+      const row = event.target.closest('tr[data-index]');
+      if (!row) return;
+      activeIndex = Number(row.dataset.index);
+      updateResults(Number(timeMetric.textContent.replace(' ms', '')) || 0);
+      draw();
+    });
+
+    window.addEventListener('resize', fitCanvas);
+    loadModels();
+    fitCanvas();
+  </script>
+</body>
+</html>
